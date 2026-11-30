@@ -48,6 +48,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/kamar', [KamarController::class, 'index'])->name('admin.kamar.index');
     Route::get('/admin/kamar/create', [KamarController::class, 'create'])->name('admin.kamar.create');
     Route::post('/admin/kamar', [KamarController::class, 'store'])->name('admin.kamar.store');
+
+    // Rute Kelola Kamar
+    Route::get('/admin/kamar', [KamarController::class, 'index'])->name('admin.kamar.index');
+    Route::get('/admin/kamar/create', [KamarController::class, 'create'])->name('admin.kamar.create');
+    Route::post('/admin/kamar', [KamarController::class, 'store'])->name('admin.kamar.store');
+    Route::get('/admin/kamar/{id}/edit', [KamarController::class, 'edit'])->name('admin.kamar.edit');
+    Route::put('/admin/kamar/{id}', [KamarController::class, 'update'])->name('admin.kamar.update');
+    Route::delete('/admin/kamar/{id}', [KamarController::class, 'destroy'])->name('admin.kamar.destroy');
 });
 
 require __DIR__ . '/auth.php';

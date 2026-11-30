@@ -9,7 +9,6 @@ class KamarController extends Controller
 {
     public function index()
     {
-        // Mengambil semua data kamar dari database
         $kamar = Kamar::all();
         return view('admin.kamar.index', compact('kamar'));
     }
@@ -21,18 +20,52 @@ class KamarController extends Controller
 
     public function store(Request $request)
     {
-        // Validasi input
         $request->validate([
-            'nama_kamar' => 'required|string|max:255',
-            'harga' => 'required|numeric|min:0',
+            'no_kamar' => 'required|string|max:50',
+            'tipe_kamar' => 'required|string|max:255',
+            'harga_per_malam' => 'required|numeric|min:0',
+            'status_kamar' => 'required|string|max:50',
         ]);
 
-        // Simpan ke database
         Kamar::create([
-            'nama_kamar' => $request->nama_kamar,
-            'harga' => $request->harga,
+            'no_kamar' => $request->no_kamar,
+            'tipe_kamar' => $request->tipe_kamar,
+            'harga_per_malam' => $request->harga_per_malam,
+            'status_kamar' => $request->status_kamar,
         ]);
 
         return redirect()->route('admin.kamar.index')->with('success', 'Data kamar berhasil ditambahkan!');
+    }
+
+    public function edit($id)
+    {
+        $kamar = Kamar::findOrFail($id);
+        return view('admin.kamar.edit', compact('kamar'));
+    }
+
+    public function update(Request $request,$id)
+    {
+        $request->validate([
+            'no_kamar' => 'required|string|max:50',
+            'tipe_kamar' => 'required|string|max:255',
+            'harga_per_malam' => 'required|numeric|min:0',
+            'status_kamar' => 'required|string|max:50',
+        ]);
+
+        $kamar = Kamar::findOrFail($id);$kamar->update([
+            'no_kamar' => $request->no_kamar,
+            'tipe_kamar' => $request->tipe_kamar,
+            'harga_per_malam' => $request->harga_per_malam,
+            'status_kamar' => $request->status_kamar,
+        ]);
+
+        return redirect()->route('admin.kamar.index')->with('success', 'Data kamar berhasil diperbarui!');
+    }
+
+    public function destroy($id)
+    {
+        $kamar = Kamar::findOrFail($id);$kamar->delete();
+
+        return redirect()->route('admin.kamar.index')->with('success', 'Data kamar berhasil dihapus!');
     }
 }
