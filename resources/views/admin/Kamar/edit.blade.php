@@ -18,7 +18,7 @@
         <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-gray-50 rounded-lg font-medium transition">Dasbor</a>
             <a href="{{ route('admin.kamar.index') }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 text-[#148F96] rounded-lg font-medium transition">Kelola Kamar</a>
-            <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-gray-50 rounded-lg font-medium transition">Pelanggan</a>
+            <a href="{{ route('admin.pelanggan.index') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-gray-50 rounded-lg font-medium transition">Pelanggan</a>
         </nav>
         <div class="p-4 border-t border-gray-100 mt-auto">
             <form method="POST" action="{{ route('logout') }}">

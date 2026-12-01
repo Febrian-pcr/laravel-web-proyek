@@ -1,114 +1,113 @@
-@extends('layouts.admin.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pelanggan - Wisma Kita Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-[#F4F6F8] text-slate-800 antialiased flex h-screen">
 
-@section('content')
-<!-- start mainconten -->
-<div class="py-4">
-    <nav aria-label="breadcrumb" class="d-none d-md-inline-block">
-        <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
-            <li class="breadcrumb-item">
-                <a href="#">
-                    <svg class="icon icon-xxs" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                </a>
-            </li>
-            <li class="breadcrumb-item"><a href="#">Pelanggan</a></li>
-        </ol>
-    </nav>
-
-    <div class="d-flex justify-content-between w-100 flex-wrap">
-        <div class="mb-3 mb-lg-0">
-            <h1 class="h4">Data Pelanggan</h1>
-            <p class="mb-0">List data seluruh pelanggan</p>
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 h-full flex flex-col z-20">
+        <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <span class="text-xl font-bold text-[#148F96]">Wisma Kita Admin</span>
         </div>
-        <div>
-            <a href="{{ route('pelanggan.create') }}" class="btn btn-success text-white"><i class="far fa-question-circle me-1"></i> Tambah Pelanggan</a>
+
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-gray-50 rounded-lg font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Dasbor
+            </a>
+            <a href="{{ route('admin.kamar.index') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-gray-50 rounded-lg font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                Kelola Kamar
+            </a>
+            <a href="{{ route('admin.pelanggan.index') }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 text-[#148F96] rounded-lg font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                Pelanggan
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100 mt-auto">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Logout
+                </button>
+            </form>
         </div>
-    </div>
+    </aside>
 
-</div>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full min-w-0">
+        <header class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-8 flex-shrink-0">
+            <h2 class="text-xl font-bold text-slate-800">Data Pelanggan</h2>
+            <div class="text-sm font-medium text-slate-600">
+                Halo, Admin {{ Auth::user()->name ?? '' }}
+            </div>
+        </header>
 
-<div class="row">
-    <div class="col-12 mb-4">
-        <div class="card border-0 shadow mb-4">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <form method="GET" action="{{ route('pelanggan.index') }}">
-                        <div class="row">
-                            <div class="col-md-2">
-                                <select name="gender" class="form-select" onchange="this.form.submit()" class="mb-3">
-                                    <option value="">All</option>
-                                    <option value="Male" {{ request('gender')=='Male' ? 'selected' : '' }}>Male</option>
-                                    <option value="Female" {{ request('gender')=='Female' ? 'selected' : '' }}>Female</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group">
-                                    <input type="text" name="search" class="form-control" id="exampleInputIconRight" value="{{request('search')}}" placeholder="Search" aria-label="Search">
-                                    <button type="submit" class="input-group-text" id="basic-addon2">
-                                        <svg class="icon icon-xxs" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
-                                        </svg>
-                                    </button>
-                                    @if(request('search'))
-                                    <a href="{{ request()->fullUrlWithQuery(['search'=> null]) }}" class="btn btn-outline-secondary ml-3" id="clear-search"> Clear</a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                    <table id="table-pelanggan" class="table table-centered table-nowrap mb-0 rounded">
-                        <thead class="thead-light">
-                            <tr>
-                                <th class="border-0">First Name</th>
-                                <th class="border-0">Last Name</th>
-                                <th class="border-0">Birthday</th>
-                                <th class="border-0">Gender</th>
-                                <th class="border-0">Email</th>
-                                <th class="border-0">Phone</th>
-                                <th class="border-0 rounded-end">Action</th>
+        <main class="flex-1 p-8 overflow-y-auto">
+            @if(session('success'))
+                <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm font-medium">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-slate-800">Daftar Akun Pelanggan Terdaftar</h3>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left whitespace-nowrap">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-400 border-b border-gray-100 bg-gray-50/50">
+                                <th class="px-6 py-4 font-semibold">ID</th>
+                                <th class="px-6 py-4 font-semibold">Nama Pelanggan</th>
+                                <th class="px-6 py-4 font-semibold">Email</th>
+                                <th class="px-6 py-4 font-semibold">Bergabung</th>
+                                <th class="px-6 py-4 font-semibold">Total Pesanan</th>
+                                <th class="px-6 py-4 font-semibold text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach($dataPelanggan as $item)
-                            <tr>
-                                <td>{{ $item->first_name }}</td>
-                                <td>{{ $item->last_name }}</td>
-                                <td>{{ $item->birthday }}</td>
-                                <td>{{ $item->gender }}</td>
-                                <td>{{ $item->email }}</td>
-                                <td>{{ $item->phone }}</td>
-                                <td><a href="{{ route('pelanggan.edit', $item->pelanggan_id) }}" class="btn btn-info btn-sm">
-                                        <svg class="icon icon-xs me-2" data-slot="icon" fill="none" stroke-width="1.5" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"></path>
-                                        </svg>
-                                        Edit
-                                    </a>
-                                    <form action="" method="POST" style="display:inline">
+                        <tbody class="text-sm divide-y divide-gray-100">
+                            @forelse($pelanggan as $item)
+                            <tr class="hover:bg-gray-50/50">
+                                <td class="px-6 py-4 font-medium text-slate-700">#USR-{{ $item->id }}</td>
+                                <td class="px-6 py-4 text-slate-800 font-semibold">{{ $item->name }}</td>
+                                <td class="px-6 py-4 text-slate-600">{{ $item->email }}</td>
+                                <td class="px-6 py-4 text-slate-500">{{ $item->created_at ? $item->created_at->format('d M Y') : '-' }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-teal-50 text-[#148F96] px-3 py-1 rounded-full text-xs font-semibold">
+                                        {{ $jumlahReservasi[$item->id] ?? 0 }} Pesanan
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right space-x-3">
+                                    <a href="{{ route('admin.pelanggan.show', $item->id) }}" class="text-[#148F96] hover:text-[#0F767C] font-medium text-sm">Detail</a>
+
+                                    <form action="{{ route('admin.pelanggan.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus akun pelanggan ini?')">
                                         @csrf
-                                        @method("DELETE")
-                                        <button type="submit" class="btn btn-danger btn-sm">
-                                            <svg class="icon icon-xs me-2" data-slot="icon" fill="none" stroke-width="1.5" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"></path>
-                                            </svg>
-                                            Hapus
-                                        </button>
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:text-red-800 font-medium text-sm">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
-                            @endforeach
-
-
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-10 text-center text-slate-500">Belum ada pelanggan yang terdaftar.</td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
-
-                    <div class="mt-3">
-                        {{ $dataPelanggan->links('pagination::bootstrap-5') }}
-                    </div>
                 </div>
             </div>
-        </div>
+        </main>
     </div>
-</div>
-<!-- end main conten -->
-@endsection
+
+</body>
+</html>

@@ -6,6 +6,7 @@ use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservasiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminPelangganController;
 
 // Halaman Utama / Katalog Kamar
 Route::get('/', function () {
@@ -56,6 +57,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/kamar/{id}/edit', [KamarController::class, 'edit'])->name('admin.kamar.edit');
     Route::put('/admin/kamar/{id}', [KamarController::class, 'update'])->name('admin.kamar.update');
     Route::delete('/admin/kamar/{id}', [KamarController::class, 'destroy'])->name('admin.kamar.destroy');
+
+    // Rute Kelola Pelanggan
+    Route::get('/admin/pelanggan', [AdminPelangganController::class, 'index'])->name('admin.pelanggan.index');
+    Route::get('/admin/pelanggan/{id}', [AdminPelangganController::class, 'show'])->name('admin.pelanggan.show');
+    Route::delete('/admin/pelanggan/{id}', [AdminPelangganController::class, 'destroy'])->name('admin.pelanggan.destroy');
 });
 
 require __DIR__ . '/auth.php';
