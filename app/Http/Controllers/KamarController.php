@@ -68,4 +68,15 @@ class KamarController extends Controller
 
         return redirect()->route('admin.kamar.index')->with('success', 'Data kamar berhasil dihapus!');
     }
+
+    public function kosongkan($id)
+    {
+        $kamar = Kamar::findOrFail($id);
+        $kamar->update([
+            'status_kamar' => 'tersedia',
+        ]);
+
+        return redirect()->route('admin.kamar.index')
+            ->with('success', 'Kamar ' . $kamar->no_kamar . ' berhasil dikosongkan dan berstatus Tersedia!');
+    }
 }
