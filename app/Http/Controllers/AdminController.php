@@ -11,8 +11,10 @@ class AdminController extends Controller
 {
     public function index()
     {
-        // Ambil semua reservasi beserta relasi pembayarannya
-        $reservasi = Reservasi::orderBy('created_at', 'desc')->get();
+        $reservasi = Reservasi::with('pembayaran')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('admin.dashboard', compact('reservasi'));
     }
 

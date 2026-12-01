@@ -57,7 +57,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/kamar/{id}', [KamarController::class, 'update'])->name('admin.kamar.update');
     Route::delete('/admin/kamar/{id}', [KamarController::class, 'destroy'])->name('admin.kamar.destroy');
 
-    // Rute Kelola Kamar
     // Rute Kelola Pelanggan
     Route::get('/admin/pelanggan', [AdminPelangganController::class, 'index'])->name('admin.pelanggan.index');
     Route::get('/admin/pelanggan/{id}', [AdminPelangganController::class, 'show'])->name('admin.pelanggan.show');

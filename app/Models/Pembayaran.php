@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Reservasi;
 
 class Pembayaran extends Model
 {
@@ -20,6 +21,6 @@ class Pembayaran extends Model
 
     public function reservasi()
     {
-        return $this->belongsTo(Reservasi::class);
+        return $this->belongsTo(Reservasi::class, 'reservasi_id');
     }
 }

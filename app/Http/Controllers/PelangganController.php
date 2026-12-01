@@ -112,16 +112,16 @@ class PelangganController extends Controller
 
         $reservasi = Reservasi::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
 
-        // Simpan gambar ke folder public/storage/bukti_pembayaran
+        // Simpan gambar ke folder storage/app/public/bukti_pembayaran
         $path = $request->file('bukti_bayar')->store('bukti_pembayaran', 'public');
 
-        // Simpan data ke tabel pembayarans
+        // Simpan data ke tabel pembayarans sesuai nama kolom di database
         Pembayaran::create([
             'reservasi_id' => $reservasi->id,
             'tgl_bayar' => now(),
             'jumlah_bayar' => $reservasi->total_bayar,
-            'bukti_bayar' => $path,
-            'status' => 'pending' // Sesuaikan jika nama kolom status di tabel Anda berbeda
+            'bukti_transfer' => $path,
+            'status_pembayaran' => 'pending',
         ]);
 
         // Ubah status reservasi agar tidak muncul tombol "Bayar Sekarang" lagi
