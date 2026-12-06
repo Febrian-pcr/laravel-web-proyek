@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,22 +15,22 @@
 
     <!-- Navbar -->
     <nav class="bg-white border-b border-gray-100 py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center gap-2">
+        <a href="{{ url('/') }}" class="flex items-center gap-2 hover:opacity-90 transition">
             <svg class="w-6 h-6 text-[#148F96]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
             </svg>
             <span class="text-xl font-bold text-slate-800">Wisma Kita</span>
-        </div>
+        </a>
+
         <div class="flex items-center gap-6">
-            <a href="#" class="text-[#148F96] font-medium text-sm">Beranda</a>
-            <a href="#" class="text-slate-600 hover:text-slate-800 font-medium text-sm">Kamar</a>
-            <a href="#" class="text-slate-600 hover:text-slate-800 font-medium text-sm">Fasilitas</a>
-            <a href="#" class="text-slate-600 hover:text-slate-800 font-medium text-sm">Kontak</a>
+            <a href="{{ url('/') }}" class="text-[#148F96] font-semibold text-sm">Beranda</a>
+            <a href="#daftar-kamar" class="text-slate-600 hover:text-[#148F96] font-medium text-sm transition">Kamar</a>
+
             @auth
                 @if(Auth::user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" class="bg-[#148F96] text-white px-5 py-2 rounded-lg font-medium text-sm hover:bg-[#0F767C]">Dashboard Admin</a>
+                    <a href="{{ route('admin.dashboard') }}" class="bg-[#148F96] text-white px-5 py-2.5 rounded-lg font-medium text-sm hover:bg-[#0F767C] transition">Dashboard Admin</a>
                 @else
-                    <a href="{{ route('pelanggan.dashboard') }}" class="bg-[#148F96] text-white px-5 py-2 rounded-lg font-medium text-sm hover:bg-[#0F767C]">Dashboard Saya</a>
+                    <a href="{{ route('pelanggan.dashboard') }}" class="bg-[#148F96] text-white px-5 py-2.5 rounded-lg font-medium text-sm hover:bg-[#0F767C] transition">Dashboard Saya</a>
                 @endif
             @else
                 <a href="{{ route('login') }}" class="bg-[#148F96] text-white px-5 py-2.5 rounded-lg font-medium text-sm hover:bg-[#0F767C] transition">Login / Register</a>
@@ -38,7 +38,7 @@
         </div>
     </nav>
 
-    <!-- Hero Banner with image icon / placeholder -->
+    <!-- Hero Banner -->
     <div class="bg-[#2C8084] h-72 w-full relative flex items-center justify-center">
         <svg class="w-16 h-16 text-white/30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"></path>
@@ -82,7 +82,7 @@
     </div>
 
     <!-- Room Cards Section -->
-    <main class="max-w-6xl w-full mx-auto px-6 py-12 flex-grow">
+    <main id="daftar-kamar" class="max-w-6xl w-full mx-auto px-6 py-12 flex-grow scroll-mt-16">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Room 1 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
@@ -141,7 +141,7 @@
             <p>Jl. Puspa No. 18, Yogyakarta - 0812 3456 7890</p>
         </div>
         <div>
-            <p>© 2025 Wisma Kita. Semua hak dilindungi.</p>
+            <p>© 2026 Wisma Kita. Semua hak dilindungi.</p>
         </div>
     </footer>
 
