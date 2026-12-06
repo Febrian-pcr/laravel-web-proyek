@@ -39,11 +39,28 @@
     </nav>
 
     <!-- Hero Banner -->
-    <div class="bg-[#2C8084] h-72 w-full relative flex items-center justify-center">
-        <svg class="w-16 h-16 text-white/30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"></path>
-        </svg>
+<div class="relative h-80 w-full flex items-center justify-center bg-slate-900 overflow-hidden">
+    <!-- Foto Background -->
+    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80"
+        alt="Suasana Wisma Kita"
+        class="absolute inset-0 w-full h-full object-cover opacity-55">
+
+    <!-- Lapisan Gradasi Teal Gelap -->
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-[#148F96]/40 to-slate-900/60"></div>
+
+    <!-- Teks Sambutan (diberi pb-14 agar tidak tertutup form pencarian) -->
+    <div class="relative z-10 text-center px-6 pb-14 max-w-2xl">
+        <span class="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider uppercase bg-white/15 text-white backdrop-blur-xs rounded-full">
+            Pekanbaru, Riau
+        </span>
+        <h1 class="text-2xl md:text-4xl font-bold text-white tracking-tight">
+            Istirahat Nyaman di Wisma Kita
+        </h1>
+        <p class="text-sm md:text-base text-white/90 mt-2">
+            Pilihan kamar bersih, tenang, dan strategis untuk perjalanan bisnis maupun liburan Anda.
+        </p>
     </div>
+</div>
 
     <!-- Booking Floating Search Form -->
     <div class="max-w-6xl w-full mx-auto px-6 -mt-16 relative z-10">
@@ -138,7 +155,7 @@
     <footer class="bg-[#EAEDF1] py-8 px-6 md:px-12 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 gap-4 mt-auto">
         <div class="text-center md:text-left">
             <p class="font-bold text-slate-600 text-sm mb-1">Wisma Kita</p>
-            <p>Jl. Puspa No. 18, Yogyakarta - 0812 3456 7890</p>
+            <p>Jl. Puspa No. 18, Pekanbaru - 0812 3456 7890</p>
         </div>
         <div>
             <p>© 2026 Wisma Kita. Semua hak dilindungi.</p>
