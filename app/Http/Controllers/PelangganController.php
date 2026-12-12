@@ -15,14 +15,18 @@ class PelangganController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-    {
-        $reservasi = Reservasi::where('user_id', Auth::id())
-            ->orderBy('created_at', 'desc')
-            ->get();
+    public function index()
+{
+    $reservasi = \App\Models\Reservasi::where('user_id', \Illuminate\Support\Facades\Auth::id())
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-        return view('dashboard', compact('reservasi'));
-    }
+    $komplains = \App\Models\Komplain::where('user_id', \Illuminate\Support\Facades\Auth::id())
+    ->orderBy('id', 'desc')
+    ->get();
+
+    return view('dashboard', compact('reservasi', 'komplains'));
+}
 
     /**
      * Show the form for creating a new resource.
@@ -131,4 +135,6 @@ class PelangganController extends Controller
 
         return redirect()->route('pelanggan.dashboard')->with('success', 'Bukti pembayaran berhasil diunggah! Silakan tunggu konfirmasi Admin.');
     }
+
+
 }

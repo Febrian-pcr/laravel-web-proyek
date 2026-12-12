@@ -14,7 +14,7 @@
 
     <!-- Navbar -->
     <nav class="bg-white/90 backdrop-blur-md border-b border-teal-100 py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50 shadow-sm">
-        <a href="{{ url('/') }}" class="flex items-center gap-2.5 hover:opacity-90 transition">
+        <a href="{{ route('beranda') }}" class="flex items-center gap-2.5 hover:opacity-90 transition">
             <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#148F96] to-cyan-600 flex items-center justify-center text-white shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
@@ -24,8 +24,8 @@
         </a>
 
         <div class="flex items-center gap-6">
-            <a href="{{ url('/') }}" class="text-slate-600 hover:text-[#148F96] font-medium text-sm transition">Beranda</a>
-            <a href="{{ url('/#daftar-kamar') }}" class="text-slate-600 hover:text-[#148F96] font-medium text-sm transition">Kamar</a>
+            <a href="{{ route('beranda') }}" class="text-slate-600 hover:text-[#148F96] font-medium text-sm transition">Beranda</a>
+            <a href="{{ route('kamar.index') }}" class="text-slate-600 hover:text-[#148F96] font-medium text-sm transition">Kamar</a>
             <a href="{{ route('pelanggan.dashboard') }}" class="text-[#148F96] font-semibold text-sm border-b-2 border-[#148F96] pb-0.5">Dashboard</a>
 
             <div class="h-5 w-px bg-gray-200 hidden sm:block"></div>
@@ -53,13 +53,12 @@
                         Panel Pelanggan
                     </span>
                     <h1 class="text-2xl md:text-3xl font-bold">Selamat Datang, {{ Auth::user()->name ?? 'Pelanggan' }}!</h1>
-                    <p class="text-sm text-teal-50 mt-1">Pantau status reservasi kamar dan selesaikan pembayaran Anda dengan mudah.</p>
+                    <p class="text-sm text-teal-50 mt-1">Pantau status reservasi kamar dan selesaikan pembayaran QRIS Anda dengan mudah.</p>
                 </div>
-                <a href="{{ url('/#daftar-kamar') }}" class="inline-flex items-center justify-center bg-white text-[#0F767C] hover:bg-teal-50 px-5 py-3 rounded-xl text-sm font-bold transition shadow-sm shrink-0">
+                <a href="{{ route('kamar.index') }}" class="inline-flex items-center justify-center bg-white text-[#0F767C] hover:bg-teal-50 px-5 py-3 rounded-xl text-sm font-bold transition shadow-sm shrink-0">
                     + Pesan Kamar Baru
                 </a>
             </div>
-            <!-- Dekorasi Lingkaran Latar -->
             <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
             <div class="absolute right-24 -bottom-12 w-32 h-32 rounded-full bg-cyan-300/15"></div>
         </div>
@@ -81,7 +80,6 @@
             $selesaiLunas = isset($reservasi) ? $reservasi->where('status_reservasi', 'selesai')->count() : 0;
         @endphp
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-            <!-- Kartu 1: Biru Indigo -->
             <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border border-indigo-100 p-5 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Total Pemesanan</p>
@@ -95,7 +93,6 @@
                 </div>
             </div>
 
-            <!-- Kartu 2: Kuning Amber -->
             <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl border border-amber-100 p-5 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-amber-600">Dalam Proses</p>
@@ -109,7 +106,6 @@
                 </div>
             </div>
 
-            <!-- Kartu 3: Hijau Emerald -->
             <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Selesai / Lunas</p>
@@ -149,55 +145,135 @@
                         </tr>
                     </thead>
                     <tbody class="text-sm divide-y divide-gray-100">
-                        @if (isset($reservasi) && count($reservasi) > 0)
-                            @foreach ($reservasi as $item)
-                                <tr class="hover:bg-teal-50/30 transition">
-                                    <td class="px-6 py-4">
-                                        <span class="font-bold text-[#0F767C] bg-teal-50 px-2.5 py-1 rounded-md border border-teal-100">
-                                            #RES-{{ $item->id }}
+                        @forelse ($reservasi ?? [] as $item)
+                            <tr class="hover:bg-teal-50/30 transition">
+                                <td class="px-6 py-4">
+                                    <span class="font-bold text-[#0F767C] bg-teal-50 px-2.5 py-1 rounded-md border border-teal-100">
+                                        #RES-{{ $item->id }}
+                                    </span>
+                                    @if ($item->fasilitas_tambahan)
+                                        <p class="text-xs text-slate-500 mt-1">+ {{ $item->fasilitas_tambahan }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($item->tgl_checkin)->format('d M Y') }}</td>
+                                <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($item->tgl_checkout)->format('d M Y') }}</td>
+                                <td class="px-6 py-4 font-bold text-slate-800">Rp {{ number_format($item->total_bayar, 0, ',', '.') }}</td>
+                                <td class="px-6 py-4">
+                                    @if ($item->status_reservasi == 'pending')
+                                        <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            Menunggu Pembayaran
                                         </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($item->tgl_checkin)->format('d M Y') }}</td>
-                                    <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($item->tgl_checkout)->format('d M Y') }}</td>
-                                    <td class="px-6 py-4 font-bold text-slate-800">Rp {{ number_format($item->total_bayar, 0, ',', '.') }}</td>
-                                    <td class="px-6 py-4">
-                                        @if ($item->status_reservasi == 'pending')
-                                            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                Menunggu Pembayaran
-                                            </span>
-                                        @elseif ($item->status_reservasi == 'dikonfirmasi')
-                                            <span class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 px-3 py-1 rounded-full text-xs font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                                Menunggu Verifikasi Admin
-                                            </span>
-                                        @elseif ($item->status_reservasi == 'selesai')
-                                            <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                Lunas / Terkonfirmasi
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        @if ($item->status_reservasi == 'pending')
-                                            <a href="{{ route('pembayaran.form', $item->id) }}" class="inline-block bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition shadow-sm">
-                                                Bayar Sekarang
-                                            </a>
+                                    @elseif ($item->status_reservasi == 'dikonfirmasi')
+                                        <span class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 px-3 py-1 rounded-full text-xs font-semibold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                            Menunggu Verifikasi Admin
+                                        </span>
+                                    @elseif ($item->status_reservasi == 'selesai')
+                                        <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            Lunas / Terkonfirmasi
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    @if ($item->status_reservasi == 'pending')
+                                        <a href="{{ route('pembayaran.form', $item->id) }}" class="inline-block bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition shadow-sm">
+                                            Bayar Sekarang
+                                        </a>
+                                    @else
+                                        <span class="text-slate-400 text-xs font-medium">Sudah diproses</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                                    Belum ada riwayat pemesanan. <a href="{{ route('kamar.index') }}" class="text-[#148F96] font-semibold hover:underline">Pesan kamar sekarang</a>.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Fitur Laporan Kerusakan / Komplain Kamar -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-teal-100/80 p-6">
+                <h2 class="font-bold text-slate-800 mb-1">Laporkan Kerusakan Kamar</h2>
+                <p class="text-xs text-slate-500 mb-4">Ada fasilitas kamar yang bermasalah? Sampaikan kepada petugas kami.</p>
+
+                <form action="{{ route('pelanggan.komplain.store') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor / Tipe Kamar</label>
+                        <input type="text" name="nomor_kamar" placeholder="Contoh: Kamar 101 / Deluxe" required
+                               class="w-full bg-[#FAFAFA] border border-gray-200 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-[#148F96]">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Kerusakan</label>
+                        <select name="kategori" required class="w-full bg-[#FAFAFA] border border-gray-200 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-[#148F96]">
+                            <option value="AC / Elektronik">AC / TV / Elektronik</option>
+                            <option value="Kamar Mandi / Air">Kamar Mandi / Saluran Air</option>
+                            <option value="Kasur / Furnitur">Kasur / Pintu / Furnitur</option>
+                            <option value="Kebersihan">Kebersihan Kamar</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Kerusakan</label>
+                        <textarea name="deskripsi" rows="3" placeholder="Jelaskan kerusakan secara singkat..." required
+                                  class="w-full bg-[#FAFAFA] border border-gray-200 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-[#148F96]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-lg text-xs font-bold transition shadow-sm">
+                        Kirim Laporan Kerusakan
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-teal-100/80 overflow-hidden">
+                <div class="px-6 py-4 border-b border-teal-100 bg-gradient-to-r from-rose-50/70 to-amber-50/50">
+                    <h2 class="font-bold text-slate-800">Status Laporan Kerusakan Anda</h2>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left whitespace-nowrap">
+                        <thead>
+                            <tr class="text-xs uppercase text-slate-500 bg-slate-50/80 border-b border-gray-100">
+                                <th class="px-6 py-3.5 font-semibold">Kamar</th>
+                                <th class="px-6 py-3.5 font-semibold">Kategori</th>
+                                <th class="px-6 py-3.5 font-semibold">Keterangan</th>
+                                <th class="px-6 py-3.5 font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm divide-y divide-gray-100">
+                            @forelse ($komplains ?? [] as $k)
+                                <tr>
+                                    <td class="px-6 py-3.5 font-semibold text-slate-700">{{ $k->nomor_kamar }}</td>
+                                    <td class="px-6 py-3.5 text-slate-600">{{ $k->kategori }}</td>
+                                    <td class="px-6 py-3.5 text-slate-600 max-w-xs truncate">{{ $k->deskripsi }}</td>
+                                    <td class="px-6 py-3.5">
+                                        @if ($k->status == 'menunggu')
+                                            <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-semibold">Menunggu Petugas</span>
+                                        @elseif ($k->status == 'diproses')
+                                            <span class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full text-xs font-semibold">Sedang Diperbaiki</span>
                                         @else
-                                            <span class="text-slate-400 text-xs font-medium">Sudah diproses</span>
+                                            <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-semibold">Selesai Diperbaiki</span>
                                         @endif
                                     </td>
                                 </tr>
-                            @endforeach
-                        @else
-                            <tr>
-                                <td colspan="6" class="px-6 py-12 text-center text-slate-500">
-                                    Belum ada riwayat pemesanan. <a href="{{ url('/#daftar-kamar') }}" class="text-[#148F96] font-semibold hover:underline">Pesan kamar sekarang</a>.
-                                </td>
-                            </tr>
-                        @endif
-                    </tbody>
-                </table>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-8 text-center text-slate-400 text-xs">Belum ada laporan kerusakan yang dikirim.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </main>
@@ -206,7 +282,7 @@
     <footer class="bg-white border-t border-teal-100 py-8 px-6 md:px-12 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4 mt-auto">
         <div class="text-center md:text-left">
             <p class="font-bold text-slate-700 text-sm mb-1">Wisma Kita</p>
-            <p>Jl. Puspa No. 18, Yogyakarta - 0812 3456 7890</p>
+            <p>Jl. Puspa No. 18, Pekanbaru, Riau - 0812 3456 7890</p>
         </div>
         <div>
             <p>© 2026 Wisma Kita. Semua hak dilindungi.</p>

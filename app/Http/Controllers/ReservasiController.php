@@ -6,46 +6,66 @@ use Illuminate\Http\Request;
 use App\Models\Reservasi;
 use App\Models\Kamar;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon; // untuk menghitung tanggal
+use Carbon\Carbon;
 
 class ReservasiController extends Controller
 {
     public function store(Request $request)
     {
-        // 1. Validasi input dari form
         $request->validate([
             'tipe_kamar' => 'required',
             'check_in' => 'required|date',
             'check_out' => 'required|date|after:check_in',
+            'fasilitas_tambahan' => 'nullable|array',
         ]);
 
-        // 2. Cari kamar berdasarkan tipe yang diklik pengguna (dan statusnya tersedia)
-        $kamar = Kamar::where('tipe_kamar', $request->tipe_kamar)
-                      ->where('status_kamar', 'tersedia')
-                      ->first();
+        $kamar = Kamar::whereRaw('LOWER(TRIM(tipe_kamar)) = ?', [strtolower(trim($request->tipe_kamar))])
+            ->where(function ($query) {
+                $query->whereNull('status_kamar')
+                      ->orWhereRaw("LOWER(TRIM(status_kamar)) NOT IN ('terisi', 'penuh', 'booked', 'tidak tersedia')");
+            })
+            ->first();
 
-        // Jika kamar penuh/tidak ada
         if (!$kamar) {
-            return back()->with('error', 'Maaf, tipe kamar ini sedang tidak tersedia.');
+            return back()->withInput()->with('error', 'Maaf, tipe kamar ' . $request->tipe_kamar . ' sedang penuh / tidak tersedia. Silakan pilih tipe kamar lain.');
         }
 
-        // 3. Hitung Lama Menginap & Total Harga
         $checkIn = Carbon::parse($request->check_in);
         $checkOut = Carbon::parse($request->check_out);
-        $lama_menginap = $checkIn->diffInDays($checkOut);
-        $total_bayar = $lama_menginap * $kamar->harga_per_malam;
+        $lama_menginap = max(1, $checkIn->diffInDays($checkOut));
 
-        // 4. Simpan Data ke Tabel Reservasi
-        Reservasi::create([
+        // Daftar harga fasilitas tambahan per malam
+        $daftarHargaFasilitas = [
+            'Kasur Ekstra (Extra Bed)' => 75000,
+            'Paket Sarapan (2 Orang)' => 50000,
+            'Handuk & Bantal Ekstra' => 25000,
+        ];
+
+        $biayaFasilitasPerMalam = 0;
+        $fasilitasDipilih = [];
+
+        if ($request->has('fasilitas_tambahan')) {
+            foreach ($request->fasilitas_tambahan as $item) {
+                if (isset($daftarHargaFasilitas[$item])) {
+                    $biayaFasilitasPerMalam += $daftarHargaFasilitas[$item];
+                    $fasilitasDipilih[] = $item;
+                }
+            }
+        }
+
+        $total_bayar = $lama_menginap * ($kamar->harga_per_malam + $biayaFasilitasPerMalam);
+
+        $reservasi = Reservasi::create([
             'user_id' => Auth::id(),
             'kamar_id' => $kamar->id,
             'tgl_checkin' => $request->check_in,
             'tgl_checkout' => $request->check_out,
+            'fasilitas_tambahan' => count($fasilitasDipilih) > 0 ? implode(', ', $fasilitasDipilih) : null,
             'total_bayar' => $total_bayar,
-            'status_reservasi' => 'pending' // Sesuai default di database
+            'status_reservasi' => 'pending',
         ]);
 
-        // 5. Arahkan ke dashboard pelanggan beserta pesan sukses
-        return redirect()->route('pelanggan.dashboard')->with('success', 'Pemesanan berhasil dibuat! Silakan cek riwayat Anda.');
+        return redirect()->route('pembayaran.form', $reservasi->id)
+            ->with('success', 'Pemesanan berhasil dibuat! Silakan selesaikan pembayaran melalui QRIS.');
     }
 }

@@ -329,7 +329,7 @@
                                             <option value="">Gender</option>
                                             <option value="Male" {{ $dataPelanggan->gender == 'Male' ? 'selected' : '' }}>Male</option>
                                             <option value="Female" {{ $dataPelanggan->gender == 'Female' ? 'selected' : '' }}>Female</option>
-                                            
+
                                         </select>
                                     </div>
                                 </div>
