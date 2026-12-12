@@ -51,4 +51,48 @@ class AdminController extends Controller
 
         return redirect()->back()->with('success', 'Check-out #RES-' . $reservasi->id . ' selesai. Status kamar otomatis kembali Tersedia.');
     }
+
+    public function laporanPendapatan(\Illuminate\Http\Request $request)
+    {
+        $tanggalMulai = $request->input('tanggal_mulai');
+        $tanggalSelesai = $request->input('tanggal_selesai');
+        $statusFilter = $request->input('status', 'semua');
+
+        $query = \App\Models\Reservasi::with(['user', 'kamar'])
+            ->whereIn('status_reservasi', ['selesai', 'checkout']);
+
+        if ($tanggalMulai) {
+            $query->whereDate('tgl_checkin', '>=', $tanggalMulai);
+        }
+
+        if ($tanggalSelesai) {
+            $query->whereDate('tgl_checkin', '<=', $tanggalSelesai);
+        }
+
+        if (in_array($statusFilter, ['selesai', 'checkout'])) {
+            $query->where('status_reservasi', $statusFilter);
+        }
+
+        $transaksi = $query->latest()->get();
+
+        $totalPendapatan = $transaksi->sum('total_bayar');
+        $jumlahTransaksi = $transaksi->count();
+        $rataRataTransaksi = $jumlahTransaksi > 0 ? ($totalPendapatan / $jumlahTransaksi) : 0;
+
+        $pendapatanBulanIni = \App\Models\Reservasi::whereIn('status_reservasi', ['selesai', 'checkout'])
+            ->whereMonth('tgl_checkin', \Carbon\Carbon::now()->month)
+            ->whereYear('tgl_checkin', \Carbon\Carbon::now()->year)
+            ->sum('total_bayar');
+
+        return view('admin.laporan_pendapatan', compact(
+            'transaksi',
+            'totalPendapatan',
+            'jumlahTransaksi',
+            'rataRataTransaksi',
+            'pendapatanBulanIni',
+            'tanggalMulai',
+            'tanggalSelesai',
+            'statusFilter'
+        ));
+    }
 }

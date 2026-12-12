@@ -48,6 +48,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::post('/admin/konfirmasi/{id}', [AdminController::class, 'konfirmasi'])->name('admin.konfirmasi');
     Route::post('/admin/checkout/{id}', [AdminController::class, 'checkout'])->name('admin.checkout');
+    Route::get('/admin/laporan-pendapatan', [AdminController::class, 'laporanPendapatan'])->name('admin.laporan.index');
 
     // Kelola Kamar (CRUD)
     Route::get('/admin/kamar', [KamarController::class, 'index'])->name('admin.kamar.index');
