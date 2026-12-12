@@ -100,7 +100,9 @@
             $menungguProses = isset($reservasi)
                 ? $reservasi->whereIn('status_reservasi', ['pending', 'dikonfirmasi'])->count()
                 : 0;
-            $selesaiLunas = isset($reservasi) ? $reservasi->where('status_reservasi', 'selesai')->count() : 0;
+            $selesaiLunas = isset($reservasi)
+                ? $reservasi->whereIn('status_reservasi', ['selesai', 'checkout'])->count()
+                : 0;
         @endphp
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
             <div
@@ -205,11 +207,11 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
                                             Menunggu Verifikasi Admin
                                         </span>
-                                    @elseif ($item->status_reservasi == 'selesai')
+                                    @elseif (in_array($item->status_reservasi, ['selesai', 'checkout']))
                                         <span
                                             class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            Lunas / Terkonfirmasi
+                                            {{ $item->status_reservasi == 'checkout' ? 'Selesai Menginap (Lunas)' : 'Lunas / Terkonfirmasi' }}
                                         </span>
                                     @endif
                                 </td>
