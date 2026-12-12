@@ -35,6 +35,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pembayaran/{id}', [PelangganController::class, 'pembayaran'])->name('pembayaran.form');
     Route::post('/pembayaran/{id}', [PelangganController::class, 'prosesPembayaran'])->name('pembayaran.proses');
 
+    // E-Tiket / Bukti Reservasi Siap Cetak
+    Route::get('/pelanggan/etiket/{id}', [PelangganController::class, 'etiket'])->name('pelanggan.etiket');
+
     // Komplain / Laporan Kerusakan Pelanggan
     Route::post('/pelanggan/komplain', [KomplainController::class, 'store'])->name('pelanggan.komplain.store');
 });
@@ -44,6 +47,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Dashboard & Konfirmasi Reservasi
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::post('/admin/konfirmasi/{id}', [AdminController::class, 'konfirmasi'])->name('admin.konfirmasi');
+    Route::post('/admin/checkout/{id}', [AdminController::class, 'checkout'])->name('admin.checkout');
 
     // Kelola Kamar (CRUD)
     Route::get('/admin/kamar', [KamarController::class, 'index'])->name('admin.kamar.index');
