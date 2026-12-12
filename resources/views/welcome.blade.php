@@ -12,6 +12,44 @@
 </head>
 <body class="bg-[#F4F6F8] text-slate-800 antialiased min-h-screen flex flex-col">
 
+    @php
+        $semuaKamar = \App\Models\Kamar::orderBy('id', 'asc')->get();$daftarTipeKamar = $semuaKamar->groupBy(function ($item) {
+            return strtolower(trim($item->tipe_kamar));
+        });
+        $namaSemuaTipe =$daftarTipeKamar->map(fn($g) =>$g->first()->tipe_kamar)->values()->implode(', ');
+
+        $detailKamar = [
+            'deluxe' => [
+                'foto' => 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Kamar luas dengan tempat tidur king, meja kerja, AC, TV LED, dan kamar mandi air panas.',
+            ],
+            'standard' => [
+                'foto' => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Pilihan nyaman dan terjangkau untuk perjalanan singkat Anda dengan fasilitas AC dan Wi-Fi.',
+            ],
+            'standar' => [
+                'foto' => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Pilihan nyaman dan terjangkau untuk perjalanan singkat Anda dengan fasilitas AC dan Wi-Fi.',
+            ],
+            'vip' => [
+                'foto' => 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Kamar premium dengan ruang tamu mini, tempat tidur king, sofa santai, dan fasilitas lengkap.',
+            ],
+            'superior' => [
+                'foto' => 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Kamar modern dengan tempat tidur queen, smart TV, meja kerja ringkas, Wi-Fi kencang, dan kamar mandi dalam.',
+            ],
+            'executive' => [
+                'foto' => 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Kamar elegan dengan pencahayaan hangat, tempat tidur king, sofa santai, pembuat kopi, dan kamar mandi air panas.',
+            ],
+            'family suite' => [
+                'foto' => 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80',
+                'deskripsi' => 'Kamar luas untuk keluarga dengan dua tempat tidur besar, ruang duduk terpisah, kulkas mini, dan fasilitas lengkap.',
+            ],
+        ];
+    @endphp
+
     <!-- Navbar -->
     <nav class="bg-white border-b border-gray-100 py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50">
         <a href="{{ route('beranda') }}" class="flex items-center gap-2 hover:opacity-90 transition">
@@ -66,7 +104,7 @@
     </section>
 
     <!-- Tentang Wisma Kita -->
-    <section id="tentang-wisma" class="max-w-6xl w-full mx-auto px-6 py-16">
+    <section id="tentang-wisma" class="max-w-6xl w-full mx-auto px-6 pt-16 pb-12">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-[#148F96]">Profil Penginapan</span>
@@ -75,7 +113,7 @@
                     <strong>Wisma Kita</strong> hadir sebagai solusi akomodasi terpercaya di Pekanbaru yang mengutamakan kebersihan kamar, keamanan lingkungan, serta kemudahan reservasi berbasis digital.
                 </p>
                 <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                    Tersedia tiga pilihan tipe kamar utama (<strong>Standard, Deluxe, dan VIP</strong>) yang dapat disesuaikan dengan kebutuhan menginap Anda, lengkap dengan layanan fasilitas tambahan serta dukungan penanganan keluhan kamar yang responsif.
+                    Tersedia <strong>{{ $daftarTipeKamar->count() }} pilihan tipe kamar</strong> (<strong>{{$namaSemuaTipe ?: 'Standard, Deluxe, dan VIP' }}</strong>) yang dapat disesuaikan dengan kebutuhan menginap Anda, lengkap dengan layanan fasilitas tambahan serta dukungan penanganan keluhan kamar yang responsif.
                 </p>
 
                 <div class="grid grid-cols-2 gap-4 pt-2 border-t border-gray-100 text-sm">
@@ -95,6 +133,75 @@
             </div>
         </div>
     </section>
+
+    <!-- Pilihan Kamar Wisma Kita (Dinamis dari Database) -->
+    @if ($daftarTipeKamar->count() > 0)
+        <section class="max-w-6xl w-full mx-auto px-6 pb-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#148F96]">Akomodasi Pilihan</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-1">Pilihan Tipe Kamar</h2>
+                </div>
+                <a href="{{ route('kamar.index') }}" class="text-xs font-semibold text-[#148F96] hover:text-[#0F767C] transition">
+                    Cek Jadwal & Filter Kamar &rarr;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach ($daftarTipeKamar as $key =>$grupKamar)
+                    @php
+                        $kamarUtama =$grupKamar->first();
+                        $namaTipe =$kamarUtama->tipe_kamar;
+                        $hargaMalam =$kamarUtama->harga_per_malam;
+                        $jumlahTersedia =$grupKamar->filter(function ($k) {
+                            return !in_array(strtolower(trim($k->status_kamar ?? 'tersedia')), ['terisi', 'penuh', 'booked', 'tidak tersedia']);
+                        })->count();
+
+                        $fotoKamar = $detailKamar[$key]['foto'] ?? 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=600&q=80';
+                        $deskripsiKamar = $detailKamar[$key]['deskripsi'] ?? 'Kamar nyaman dan bersih dilengkapi dengan tempat tidur empuk, AC, Wi-Fi kencang, serta kamar mandi dalam.';
+                    @endphp
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                        <div class="relative">
+                            <img src="{{ $fotoKamar }}" alt="{{ $namaTipe }}" class="w-full h-48 object-cover">
+                            @if ($jumlahTersedia > 0)
+                                <span class="absolute top-3 right-3 bg-emerald-500/95 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                                    Tersedia ({{ $jumlahTersedia }} unit)
+                                </span>
+                            @else
+                                <span class="absolute top-3 right-3 bg-rose-500/95 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                                    Penuh
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="p-5 flex flex-col flex-grow">
+                            <span class="text-xs font-semibold text-[#148F96] mb-1">Tipe Kamar</span>
+                            <h3 class="text-lg font-bold text-slate-800 mb-2">{{ $namaTipe }}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-4 flex-grow">{{ $deskripsiKamar }}</p>
+                            <div class="mt-auto">
+                                <div class="mb-4">
+                                    <span class="text-[#148F96] font-bold text-base">Rp {{ number_format($hargaMalam, 0, ',', '.') }}</span>
+                                    <span class="text-xs text-slate-400">/ malam</span>
+                                </div>
+                                @if ($jumlahTersedia > 0)
+                                    <a href="{{ route('booking.form', ['tipe_kamar' => strtolower($namaTipe)]) }}"
+                                       class="block text-center bg-[#148F96] text-white py-2.5 rounded-lg text-xs font-semibold hover:bg-[#0F767C] transition">
+                                        Pesan Kamar {{ $namaTipe }}
+                                    </a>
+                                @else
+                                    <button type="button" disabled
+                                       class="w-full text-center bg-slate-200 text-slate-500 py-2.5 rounded-lg text-xs font-semibold cursor-not-allowed">
+                                        Kamar Sedang Terisi
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- Fasilitas Utama Wisma Kita -->
     <section class="max-w-6xl w-full mx-auto px-6 pb-16">

@@ -200,25 +200,52 @@
                                         ? asset(ltrim($bukti, '/'))
                                         : asset('storage/' . ltrim($bukti, '/')))
                                     : null;
+
+                                $rawFasilitas = $item->fasilitas_tambahan ?? null;
+                                if (is_string($rawFasilitas)) {
+                                    $decoded = json_decode($rawFasilitas, true);
+                                    $listFasilitas = is_array($decoded)
+                                        ? $decoded
+                                        : array_filter(array_map('trim', explode(',', $rawFasilitas)));
+                                } elseif (is_array($rawFasilitas)) {
+                                    $listFasilitas = array_filter($rawFasilitas);
+                                } else {
+                                    $listFasilitas = [];
+                                }
+
+                                $infoKamar = $item->kamar
+                                    ? 'Kamar ' . $item->kamar->no_kamar . ' (' . $item->kamar->tipe_kamar . ')'
+                                    : '-';
                             @endphp
                             <tr class="baris-reservasi hover:bg-teal-50/25 transition" data-status="{{ $item->status_reservasi }}">
-                                <td class="px-5 py-4">
-                                    <div class="flex items-center gap-2">
+                                <td class="px-5 py-4 align-top">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="font-bold text-[#0F767C] bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-100 text-xs">
                                             #RES-{{ $item->id }}
                                         </span>
                                         @if (isset($item->user->name))
-                                            <span class="text-xs font-medium text-slate-600">{{ $item->user->name }}</span>
+                                            <span class="text-xs font-semibold text-slate-700">{{ $item->user->name }}</span>
                                         @endif
                                     </div>
-                                    @if ($item->fasilitas_tambahan)
-                                        <p class="text-[11px] text-slate-400 mt-1 max-w-[210px] truncate" title="{{ $item->fasilitas_tambahan }}">
-                                            + {{ $item->fasilitas_tambahan }}
+
+                                    @if ($item->kamar)
+                                        <p class="text-[11px] font-medium text-slate-500 mt-1.5">
+                                            {{ $infoKamar }}
                                         </p>
+                                    @endif
+
+                                    @if (count($listFasilitas) > 0)
+                                        <div class="flex flex-wrap gap-1.5 mt-2 max-w-[260px] whitespace-normal">
+                                            @foreach ($listFasilitas as $fasilitas)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 leading-snug">
+                                                    + {{ $fasilitas }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     @endif
                                 </td>
 
-                                <td class="px-5 py-4">
+                                <td class="px-5 py-4 align-top">
                                     <p class="text-slate-700 font-medium text-xs">
                                         {{ \Carbon\Carbon::parse($item->tgl_checkin)->format('d M Y') }}
                                         @if ($item->tgl_checkout)
@@ -227,15 +254,20 @@
                                     </p>
                                 </td>
 
-                                <td class="px-5 py-4 font-extrabold text-slate-800">
+                                <td class="px-5 py-4 align-top font-extrabold text-slate-800">
                                     Rp {{ number_format($item->total_bayar, 0, ',', '.') }}
                                 </td>
 
-                                <td class="px-5 py-4">
+                                <td class="px-5 py-4 align-top">
                                     @if ($urlBukti)
                                         <button type="button"
-                                                onclick="bukaModalBukti('{{ $urlBukti }}', '#RES-{{ $item->id }}')"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0F767C] text-xs font-semibold border border-teal-100 transition">
+                                                onclick="bukaModalBukti(this)"
+                                                data-url="{{ $urlBukti }}"
+                                                data-kode="#RES-{{ $item->id }}"
+                                                data-tamu="{{ $item->user->name ?? 'Pelanggan' }}"
+                                                data-kamar="{{ $infoKamar }}"
+                                                data-fasilitas="{{ count($listFasilitas) > 0 ? implode(', ', $listFasilitas) : 'Tidak ada fasilitas tambahan' }}"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0F767C] text-xs font-semibold border border-teal-100 transition cursor-pointer">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -247,7 +279,7 @@
                                     @endif
                                 </td>
 
-                                <td class="px-5 py-4">
+                                <td class="px-5 py-4 align-top">
                                     @if ($item->status_reservasi == 'selesai')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -271,11 +303,11 @@
                                     @endif
                                 </td>
 
-                                <td class="px-5 py-4 text-right">
+                                <td class="px-5 py-4 align-top text-right">
                                     @if ($item->status_reservasi == 'dikonfirmasi')
                                         <form action="{{ route('admin.konfirmasi', $item->id) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white text-xs font-bold shadow-2xs transition">
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
                                                 Verifikasi Pembayaran
                                             </button>
                                         </form>
@@ -326,9 +358,26 @@
                     &times;
                 </button>
             </div>
-            <div class="p-5 bg-slate-50 flex items-center justify-center">
-                <img id="modalGambarBukti" src="" alt="Bukti Pembayaran" class="max-h-96 rounded-xl border border-slate-200 shadow-xs object-contain">
+
+            <div class="px-5 py-3.5 bg-teal-50/50 border-b border-slate-100 text-xs space-y-1.5">
+                <div class="flex justify-between gap-3">
+                    <span class="text-slate-500">Nama Tamu</span>
+                    <span id="modalNamaTamu" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <span class="text-slate-500">Unit Kamar</span>
+                    <span id="modalInfoKamar" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-3 items-start">
+                    <span class="text-slate-500 shrink-0">Fasilitas Tambahan</span>
+                    <span id="modalFasilitasTambahan" class="font-semibold text-amber-800 text-right">-</span>
+                </div>
             </div>
+
+            <div class="p-5 bg-slate-50 flex items-center justify-center">
+                <img id="modalGambarBukti" src="" alt="Bukti Pembayaran" class="max-h-80 rounded-xl border border-slate-200 shadow-xs object-contain">
+            </div>
+
             <div class="px-5 py-3.5 border-t border-slate-100 flex justify-between items-center">
                 <a id="modalLinkTabBaru" href="#" target="_blank" class="text-xs font-semibold text-[#148F96] hover:underline">
                     Buka gambar ukuran penuh &nearr;
@@ -366,10 +415,13 @@
             });
         }
 
-        function bukaModalBukti(url, kode) {
-            document.getElementById('modalGambarBukti').src = url;
-            document.getElementById('modalLinkTabBaru').href = url;
-            document.getElementById('modalKodePesanan').textContent = kode;
+        function bukaModalBukti(tombol) {
+            document.getElementById('modalGambarBukti').src = tombol.dataset.url;
+            document.getElementById('modalLinkTabBaru').href = tombol.dataset.url;
+            document.getElementById('modalKodePesanan').textContent = tombol.dataset.kode;
+            document.getElementById('modalNamaTamu').textContent = tombol.dataset.tamu;
+            document.getElementById('modalInfoKamar').textContent = tombol.dataset.kamar;
+            document.getElementById('modalFasilitasTambahan').textContent = tombol.dataset.fasilitas;
             document.getElementById('modalBukti').classList.remove('hidden');
         }
 

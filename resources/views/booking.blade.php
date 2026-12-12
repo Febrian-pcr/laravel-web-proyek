@@ -13,19 +13,46 @@
 <body class="bg-gradient-to-br from-slate-50 via-teal-50/40 to-cyan-50/50 text-slate-800 antialiased min-h-screen flex flex-col">
 
     @php
-        $namaTipe = $tipe_kamar ?? ($kamar->tipe_kamar ?? 'Deluxe');
-        $dataKamar = $kamar ?? \App\Models\Kamar::where('tipe_kamar', 'LIKE', '%' . $namaTipe . '%')->first();
+        $rawTipe = $tipe_kamar ?? request('tipe_kamar') ?? ($kamar->tipe_kamar ?? 'Deluxe');
+        $keyTipe = strtolower(trim($rawTipe));
 
-        $hargaDefault = match (strtolower($namaTipe)) {
-            'standard' => 249000,
+        $dataKamar = $kamar
+            ?? \App\Models\Kamar::whereRaw('LOWER(TRIM(tipe_kamar)) = ?', [$keyTipe])
+                ->orderByRaw("CASE WHEN LOWER(TRIM(status_kamar)) = 'tersedia' THEN 0 ELSE 1 END")
+                ->first()
+            ?? \App\Models\Kamar::where('tipe_kamar', 'LIKE', '%' . trim($rawTipe) . '%')
+                ->orderByRaw("CASE WHEN LOWER(TRIM(status_kamar)) = 'tersedia' THEN 0 ELSE 1 END")
+                ->first();
+
+        $namaTipe = $dataKamar->tipe_kamar ?? ucwords($keyTipe);
+
+        $hargaDefault = match ($keyTipe) {
+            'standard', 'standar' => 249000,
+            'superior' => 299000,
+            'executive' => 425000,
             'vip' => 500000,
+            'family suite' => 650000,
             default => 350000,
         };
 
         $hargaPerMalam = $dataKamar->harga_per_malam ?? $dataKamar->harga ?? $hargaDefault;
         $nomorKamar = $dataKamar->no_kamar ?? $dataKamar->nomor_kamar ?? '-';
-        $statusKamar = strtolower($dataKamar->status_kamar ?? 'tersedia');
-        $fotoKamar = $dataKamar->gambar ?? $dataKamar->foto ?? null;
+        $statusKamar = strtolower(trim($dataKamar->status_kamar ?? 'tersedia'));
+
+        $fotoMap = [
+            'deluxe' => 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+            'standard' => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+            'standar' => 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+            'vip' => 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80',
+            'superior' => 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80',
+            'executive' => 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=800&q=80',
+            'family suite' => 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+        ];
+
+        $fotoUpload = $dataKamar->gambar ?? $dataKamar->foto ?? null;
+        $urlFotoHeader = $fotoUpload
+            ? asset('storage/' . ltrim($fotoUpload, '/'))
+            : ($fotoMap[strtolower(trim($namaTipe))] ?? 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80');
 
         $defaultCheckin = old('check_in', request('check_in', date('Y-m-d', strtotime('+1 day'))));
         $defaultCheckout = old('check_out', request('check_out', date('Y-m-d', strtotime('+2 days'))));
@@ -237,9 +264,7 @@
                     <div class="bg-white rounded-2xl border border-teal-100 shadow-sm overflow-hidden">
                         <!-- Header Kartu Kamar -->
                         <div class="relative h-36 bg-gradient-to-r from-[#0F767C] via-[#148F96] to-cyan-600 p-5 flex flex-col justify-between text-white">
-                            @if ($fotoKamar)
-                                <img src="{{ asset('storage/' . $fotoKamar) }}" alt="{{ $namaTipe }}" class="absolute inset-0 w-full h-full object-cover opacity-30">
-                            @endif
+                            <img src="{{ $urlFotoHeader }}" alt="{{ $namaTipe }}" class="absolute inset-0 w-full h-full object-cover opacity-30">
                             <div class="relative z-10 flex justify-between items-start">
                                 <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-xs font-bold">
                                     Kamar No. {{ $nomorKamar }}
@@ -297,7 +322,7 @@
                             </div>
 
                             <!-- Tombol Submit -->
-                            <button type="submit" class="w-full bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white py-3.5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full bg-gradient-to-r from-[#148F96] to-cyan-600 hover:from-[#0F767C] hover:to-cyan-700 text-white py-3.5 rounded-xl font-bold text-sm transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
                                 <span>Konfirmasi & Lanjut Bayar QRIS</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
@@ -332,27 +357,40 @@
         }
 
         function hitungTotal() {
-            const tgl1 = new Date(inputCheckin.value);
-            const tgl2 = new Date(inputCheckout.value);
+            const tglIn = new Date(inputCheckin.value);
+            let tglOut = new Date(inputCheckout.value);
 
-            let selisihHari = Math.ceil((tgl2 - tgl1) / (1000 * 60 * 60 * 24));
-            if (isNaN(selisihHari) || selisihHari < 1) {
-                selisihHari = 1;
+            if (!isNaN(tglIn.getTime())) {
+                const minOut = new Date(tglIn);
+                minOut.setDate(minOut.getDate() + 1);
+                const minOutStr = minOut.toISOString().split('T')[0];
+                inputCheckout.min = minOutStr;
+
+                if (isNaN(tglOut.getTime()) || tglOut <= tglIn) {
+                    inputCheckout.value = minOutStr;
+                    tglOut = minOut;
+                }
+            }
+
+            let jumlahMalam = 1;
+            if (!isNaN(tglIn.getTime()) && !isNaN(tglOut.getTime())) {
+                const selisihMs = tglOut - tglIn;
+                jumlahMalam = Math.max(1, Math.round(selisihMs / (1000 * 60 * 60 * 24)));
             }
 
             let biayaFasilitasPerMalam = 0;
             checkboxes.forEach(cb => {
                 if (cb.checked) {
-                    biayaFasilitasPerMalam += parseInt(cb.dataset.harga || 0);
+                    biayaFasilitasPerMalam += parseInt(cb.dataset.harga || 0, 10);
                 }
             });
 
-            const totalKamar = hargaPerMalam * selisihHari;
-            const totalFasilitas = biayaFasilitasPerMalam * selisihHari;
+            const totalKamar = hargaPerMalam * jumlahMalam;
+            const totalFasilitas = biayaFasilitasPerMalam * jumlahMalam;
             const grandTotal = totalKamar + totalFasilitas;
 
-            document.getElementById('badgeDurasi').textContent = selisihHari + ' Malam';
-            document.getElementById('teksMalam').textContent = selisihHari;
+            document.getElementById('badgeDurasi').textContent = jumlahMalam + ' Malam';
+            document.getElementById('teksMalam').textContent = jumlahMalam;
             document.getElementById('subtotalKamar').textContent = formatRupiah(totalKamar);
 
             const barisFasilitas = document.getElementById('barisFasilitas');
@@ -366,16 +404,7 @@
             document.getElementById('totalBayar').textContent = formatRupiah(grandTotal);
         }
 
-        inputCheckin.addEventListener('change', function () {
-            if (inputCheckout.value <= inputCheckin.value) {
-                const besok = new Date(inputCheckin.value);
-                besok.setDate(besok.getDate() + 1);
-                inputCheckout.value = besok.toISOString().split('T')[0];
-            }
-            inputCheckout.min = inputCheckin.value;
-            hitungTotal();
-        });
-
+        inputCheckin.addEventListener('change', hitungTotal);
         inputCheckout.addEventListener('change', hitungTotal);
         checkboxes.forEach(cb => cb.addEventListener('change', hitungTotal));
 
